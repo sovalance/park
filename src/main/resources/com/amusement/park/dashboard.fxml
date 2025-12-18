@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.amusement.park.client.DashboardController"
+            style="-fx-background-color: linear-gradient(to bottom right, #f5f7fa, #c3cfe2);">
+
+    <top>
+        <VBox spacing="10" style="-fx-background-color: linear-gradient(to right, #2c3e50, #4a6491); -fx-padding: 20;">
+            <!-- Header -->
+            <HBox spacing="20" alignment="CENTER_LEFT">
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <ImageView fitWidth="50" fitHeight="50">
+                        <Image url="@images/logo.png" />
+                    </ImageView>
+                    <VBox>
+                        <Label text="🎢 ПАРК РАЗВЛЕЧЕНИЙ" style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: white;" />
+                        <Label text="Информационно-справочная система" style="-fx-font-size: 14; -fx-text-fill: #e0e0e0;" />
+                    </VBox>
+                </HBox>
+
+                <Region HBox.hgrow="ALWAYS" />
+
+                <HBox spacing="15" alignment="CENTER">
+                    <VBox alignment="CENTER_RIGHT" spacing="2">
+                        <Label fx:id="timeLabel" style="-fx-font-size: 28; -fx-font-weight: bold; -fx-text-fill: white;" />
+                        <Label fx:id="dateLabel" style="-fx-font-size: 14; -fx-text-fill: #e0e0e0;" />
+                    </VBox>
+
+                    <Separator orientation="VERTICAL" style="-fx-background-color: white;" />
+
+                    <VBox alignment="CENTER_LEFT" spacing="2">
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <ImageView fx:id="weatherIcon" fitWidth="40" fitHeight="40" />
+                            <Label fx:id="weatherLabel" style="-fx-font-size: 16; -fx-text-fill: white;" />
+                        </HBox>
+                        <Label text="Солнечно, без осадков" style="-fx-font-size: 12; -fx-text-fill: #e0e0e0;" />
+                    </VBox>
+
+                    <Button text="🔄" style="-fx-background-radius: 50%; -fx-min-width: 40; -fx-min-height: 40; -fx-background-color: rgba(255,255,255,0.2); -fx-text-fill: white;"
+                            onAction="#refreshData" />
+                    <Button text="🚪" style="-fx-background-radius: 50%; -fx-min-width: 40; -fx-min-height: 40; -fx-background-color: rgba(255,100,100,0.3); -fx-text-fill: white;"
+                            onAction="#exitApplication" />
+                </HBox>
+            </HBox>
+
+            <!-- Loading Indicator -->
+            <StackPane alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
+                <Circle fx:id="loadingIndicator" radius="10" fill="transparent" stroke="#3498db" strokeWidth="3" visible="false" />
+            </StackPane>
+        </VBox>
+    </top>
+
+    <center>
+        <TabPane fx:id="mainTabPane" tabClosingPolicy="UNAVAILABLE" style="-fx-background-color: transparent;">
+
+            <!-- Dashboard Tab -->
+            <Tab fx:id="dashboardTab" text="Главная">
+                <ScrollPane fitToWidth="true" style="-fx-background: transparent; -fx-background-color: transparent;">
+                    <VBox spacing="20" style="-fx-padding: 20;">
+
+                        <!-- Quick Stats -->
+                        <GridPane fx:id="statsContainer" hgap="15" vgap="15" style="-fx-background-color: white; -fx-background-radius: 15; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 15, 0.5, 0, 3);">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="25" />
+                                <ColumnConstraints percentWidth="25" />
+                                <ColumnConstraints percentWidth="25" />
+                                <ColumnConstraints percentWidth="25" />
+                            </columnConstraints>
+
+                            <!-- Stat 1 -->
+                            <VBox alignment="CENTER" GridPane.columnIndex="0" spacing="10">
+                                <Label text="🎯" style="-fx-font-size: 36;" />
+                                <Label text="Всего аттракционов" style="-fx-font-size: 12; -fx-text-fill: #666;" />
+                                <Label fx:id="totalAttractionsLabel" text="0" style="-fx-font-size: 28; -fx-font-weight: bold;" />
+                            </VBox>
+
+                            <!-- Stat 2 -->
+                            <VBox alignment="CENTER" GridPane.columnIndex="1" spacing="10">
+                                <Label text="✅" style="-fx-font-size: 36;" />
+                                <Label text="Открыто сейчас" style="-fx-font-size: 12; -fx-text-fill: #666;" />
+                                <Label fx:id="openAttractionsLabel" text="0" style="-fx-font-size: 28; -fx-font-weight: bold;" />
+                            </VBox>
+
+                            <!-- Stat 3 -->
+                            <VBox alignment="CENTER" GridPane.columnIndex="2" spacing="10">
+                                <Label text="⏱️" style="-fx-font-size: 36;" />
+                                <Label text="Среднее время ожидания" style="-fx-font-size: 12; -fx-text-fill: #666;" />
+                                <Label fx:id="avgWaitTimeLabel" text="0 мин" style="-fx-font-size: 28; -fx-font-weight: bold;" />
+                            </VBox>
+
+                            <!-- Stat 4 -->
+                            <VBox alignment="CENTER" GridPane.columnIndex="3" spacing="10">
+                                <Label text="🍽️" style="-fx-font-size: 36;" />
+                                <Label text="Рестораны и кафе" style="-fx-font-size: 12; -fx-text-fill: #666;" />
+                                <Label fx:id="totalRestaurantsLabel" text="0" style="-fx-font-size: 28; -fx-font-weight: bold;" />
+                            </VBox>
+
+                            <!-- Progress Bar Row -->
+                            <VBox spacing="5" GridPane.columnIndex="0" GridPane.columnSpan="4" GridPane.rowIndex="1">
+                                <HBox spacing="10" alignment="CENTER_LEFT">
+                                    <Label text="Заполненность парка:" style="-fx-font-weight: bold;" />
+                                    <ProgressBar fx:id="parkOccupancyBar" progress="0" prefWidth="300" />
+                                    <Label text="65%" />
+                                </HBox>
+                            </VBox>
+                        </GridPane>
+
+                        <!-- Charts and Lists -->
+                        <HBox spacing="20">
+                            <!-- Left Column -->
+                            <VBox spacing="20" prefWidth="400">
+                                <!-- Wait Time Chart -->
+                                <VBox spacing="10" style="-fx-background-color: white; -fx-background-radius: 15; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 15, 0.5, 0, 3);">
+                                    <Label text="📊 Время ожидания на аттракционах" style="-fx-font-size: 16; -fx-font-weight: bold;" />
+                                    <BarChart fx:id="waitTimeChart">
+                                        <xAxis>
+                                            <CategoryAxis fx:id="xAxis" />
+                                        </xAxis>
+                                        <yAxis>
+                                            <NumberAxis fx:id="yAxis" />
+                                        </yAxis>
+                                    </BarChart>
+                                </VBox>
+
+                                <!-- Popular Attractions -->
+                                <VBox spacing="10" style="-fx-background-color: white; -fx-background-radius: 15; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 15, 0.5, 0, 3);">
+                                    <HBox spacing="10" alignment="CENTER_LEFT">
+                                        <Label text="🔥 Популярные аттракционы" style="-fx-font-size: 16; -fx-font-weight: bold;" />
+                                        <Button text="Все аттракционы →" style="-fx-background-color: transparent; -fx-text-fill: #3498db; -fx-border-color: #3498db; -fx-border-radius: 5;"
+                                                onAction="#showAttractions" />
+                                    </HBox>
+                                    <VBox fx:id="attractionsContainer" spacing="10" />
+                                </VBox>
+                            </VBox>
+
+                            <!-- Right Column -->
+                            <VBox spacing="20" VBox.vgrow="ALWAYS">
+                                <!-- Restaurants -->
+                                <VBox spacing="10" style="-fx-background-color: white; -fx-background-radius: 15; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 15, 0.5, 0, 3);">
+                                    <HBox spacing="10" alignment="CENTER_LEFT">
+                                        <Label text="🍽️ Рестораны и кафе" style="-fx-font-size: 16; -fx-font-weight: bold;" />
+                                        <Button text="Все рестораны →" style="-fx-background-color: transparent; -fx-text-fill: #3498db; -fx-border-color: #3498db; -fx-border-radius: 5;"
+                                                onAction="#showRestaurants" />
+                                    </HBox>
+                                    <HBox fx:id="restaurantsContainer" spacing="15" />
+                                </VBox>
+
+                                <!-- Tickets -->
+                                <VBox spacing="10" style="-fx-background-color: white; -fx-background-radius: 15; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 15, 0.5, 0, 3);">
+                                    <HBox spacing="10" alignment="CENTER_LEFT">
+                                        <Label text="🎫 Билеты и абонементы" style="-fx-font-size: 16; -fx-font-weight: bold;" />
+                                        <Button text="Все билеты →" style="-fx-background-color: transparent; -fx-text-fill: #3498db; -fx-border-color: #3498db; -fx-border-radius: 5;"
+                                                onAction="#showTickets" />
+                                    </HBox>
+                                    <VBox fx:id="ticketsContainer" spacing="10" />
+                                </VBox>
+
+                                <!-- Quick Actions -->
+                                <GridPane hgap="15" vgap="15" style="-fx-background-color: white; -fx-background-radius: 15; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 15, 0.5, 0, 3);">
+                                    <columnConstraints>
+                                        <ColumnConstraints percentWidth="50" />
+                                        <ColumnConstraints percentWidth="50" />
+                                    </columnConstraints>
+                                    <rowConstraints>
+                                        <RowConstraints percentHeight="50" />
+                                        <RowConstraints percentHeight="50" />
+                                    </rowConstraints>
+
+                                    <Button text="🗺️ Карта парка" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-size: 14; -fx-background-radius: 10; -fx-padding: 15;"
+                                            onAction="#showMap" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                    <Button text="📱 Мобильное приложение" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-size: 14; -fx-background-radius: 10; -fx-padding: 15;"
+                                            GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                                    <Button text="📞 Контакты" style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-size: 14; -fx-background-radius: 10; -fx-padding: 15;"
+                                            GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                    <Button text="ℹ️ Помощь" style="-fx-background-color: #f39c12; -fx-text-fill: white; -fx-font-size: 14; -fx-background-radius: 10; -fx-padding: 15;"
+                                            GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                </GridPane>
+                            </VBox>
+                        </HBox>
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+
+            <!-- Other tabs -->
+            <Tab fx:id="attractionsTab" text="Аттракционы">
+                <VBox spacing="20" style="-fx-padding: 20;" alignment="CENTER">
+                    <Label text="Страница аттракционов" style="-fx-font-size: 24;" />
+                    <Label text="(Реализация в процессе)" style="-fx-font-size: 16; -fx-text-fill: #666;" />
+                </VBox>
+            </Tab>
+
+            <Tab fx:id="restaurantsTab" text="Рестораны">
+                <VBox spacing="20" style="-fx-padding: 20;" alignment="CENTER">
+                    <Label text="Страница ресторанов" style="-fx-font-size: 24;" />
+                    <Label text="(Реализация в процессе)" style="-fx-font-size: 16; -fx-text-fill: #666;" />
+                </VBox>
+            </Tab>
+
+            <Tab fx:id="ticketsTab" text="Билеты">
+                <VBox spacing="20" style="-fx-padding: 20;" alignment="CENTER">
+                    <Label text="Страница билетов" style="-fx-font-size: 24;" />
+                    <Label text="(Реализация в процессе)" style="-fx-font-size: 16; -fx-text-fill: #666;" />
+                </VBox>
+            </Tab>
+
+            <Tab fx:id="mapTab" text="Карта">
+                <VBox spacing="20" style="-fx-padding: 20;" alignment="CENTER">
+                    <Label text="Карта парка" style="-fx-font-size: 24;" />
+                    <Label text="(Реализация в процессе)" style="-fx-font-size: 16; -fx-text-fill: #666;" />
+                </VBox>
+            </Tab>
+        </TabPane>
+    </center>
+
+    <bottom>
+        <HBox style="-fx-background-color: #2c3e50; -fx-padding: 10;" alignment="CENTER">
+            <Label text="© 2024 Парк развлечений. Все права защищены. | 📞 +7 (800) 123-45-67 | 📧 info@amusement-park.ru"
+                   style="-fx-text-fill: white; -fx-font-size: 12;" />
+        </HBox>
+    </bottom>
+
+</BorderPane>
